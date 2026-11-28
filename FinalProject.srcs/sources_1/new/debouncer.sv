@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
-// Engineer: 
+// Engineer: Lindsey Bowen
 // 
 // Create Date: 11/15/2026 05:33:59 PM
 // Design Name: 
@@ -21,6 +21,6 @@
 
 
 module debouncer(
-
+    
     );
 endmodule

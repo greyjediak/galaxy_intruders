@@ -1,15 +1,15 @@
 `timescale 1ns / 1ps
 // frame reciever, 581 feature
 // Behavior: collects the 11 bits, checks start bit, stop bit and parity, reset behvaior for stalls
-
+// Timeout ticks is 200us, real PS/2 bits arrive every 60-100us, so working keyboards should be just fine
 
 module ps2_rx #(
     parameter int TIMEOUT_TICKS = 200
 )(
     input logic clk,
     input logic rst,
-    input logic clk_fall, //received from ps2_sync
-    input logic data_s, // safe data from ps2_sync
+    input logic clk_fall, //received from ps2_sync, means bit ready now!
+    input logic data_s, // safe data from ps2_sync, bit ready value
     input logic tick,
     output logic [7:0] data,
     output logic valid, // good byte on `data`
@@ -20,7 +20,7 @@ module ps2_rx #(
     logic [3:0] bit_count;   // counts bits arrived so far
     logic [$clog2(TIMEOUT_TICKS+1)-1:0] idle_cnt; // ticks since last bit
     
-     logic [10:0] frame;
+     logic [10:0] frame; // the frame is what the shift_reg has become once the current bit is added
     assign frame = {data_s, shift_reg[10:1]}; // PS/2 sends lowest bit first
 
     logic start_ok, stop_ok, parity_ok;
