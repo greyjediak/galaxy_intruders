@@ -1,14 +1,18 @@
 `timescale 1ns / 1ps
+// VGA timing for 640x480 @ 60Hz on the Basys 100MHz clock
+// 800 pixels/line * 525 lines/frame * 60 frames/s = ~25.2M pixels/s
+// per vga_tim.jpg
+// Adapted from https://github.com/BlagojeBlagojevic/vga_verilog/tree/main
 module vga_controller(
         input logic clk,
         input logic rst,
-        input logic hsync,
-        input logic vsync,
-        output logic video_on,
+        output logic hsync,
+        output logic vsync,
+        output logic video_on, // high insided the 640x480 area
         output logic pix_tick, // one clk cycle out of every 4
-        output logic frame_tick, // one clk cycle per frame
-        output logic [9:0] x, // -0799
-        output logic [9:0] y //0-524
+        output logic frame_tick, // one clk cycle per frame at start of line 480
+        output logic [9:0] x, // 0-799 visilbe when < 640
+        output logic [9:0] y //0-524 visible when < 480
     );
     
     // total horizontal width of screen
@@ -27,8 +31,8 @@ module vga_controller(
     
     logic [9:0] v_count_reg, v_count_next;
     logic [9:0] h_count_reg, h_count_next;
-    logic [9:0] v_sync_reg, v_sync_next;
-    logic [9:0] h_sync_reg, h_sync_next;
+    logic v_sync_reg, v_sync_next;
+    logic h_sync_reg, h_sync_next;
     
     // tick for pixels: 25MHz
     tick_generator #(.DIVISOR(4)) u_pix_tick (
@@ -41,8 +45,8 @@ module vga_controller(
         if(rst)begin
             v_count_reg <= '0;
             h_count_reg <= '0;
-            v_sync_reg <= 1'b0;
-            h_sync_reg <= 1'b0;
+            v_sync_reg <= 1'b1; //active low
+            h_sync_reg <= 1'b1; // active low, idle high
         end
         else begin
             v_count_reg <= v_count_next;
@@ -53,31 +57,28 @@ module vga_controller(
         
         // combinational horizontal
         always_comb begin
+            h_count_next = h_count_reg; //default hold
             if (pix_tick) begin
-                if (rst) h_count_next = 0;
-                else begin
-                    if (h_count_reg == HMAX) h_count_next = 0; // end of horizontal scan
-                    else h_count_next = h_count_reg++;
-                end      
+                if (h_count_reg == HMAX) h_count_next = '0; // end of horizontal scan
+                else h_count_next = h_count_reg+1'b1;    
             end // end if (pix_tick) begin  
         end // end always_comb begin
         
         // combinational vertical counter logic
         always_comb begin
+            v_count_next = v_count_reg;
             if (pix_tick) begin
-                if (rst) v_count_next = 0;
-                else begin
-                    if (h_count_reg == HMAX) begin
-                        if ((v_count_reg == VMAX)) v_count_next = 0;
-                        else v_count_next = v_count_reg++;
-                    end // end h_count_reg == HMAX
-                end // end else begin
+                if (h_count_reg == HMAX) begin
+                    if ((v_count_reg == VMAX)) v_count_next = 0;
+                    else v_count_next = v_count_reg++;
+                end // end h_count_reg == HMAX
             end // end always_comb begin
         end
         
         assign h_sync_next = (h_count_reg >= (HD+HB) && h_count_reg <= (HD+HB+HR-1));
         assign v_sync_next = (v_count_reg >= (VD+VB) && v_count_reg <= (VD+VB+VR-1));
         assign video_on = (h_count_reg < HD) && (v_count_reg < VD);
+        assign frame_tick = pix_tick && (h_count_reg == 0) && (v_count_reg == VD);
         
         // OUputs
         assign hsync = h_sync_reg;
