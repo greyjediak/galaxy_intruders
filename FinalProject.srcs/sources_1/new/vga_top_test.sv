@@ -1,26 +1,45 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 11/30/2026 11:22:40 PM
-// Design Name: 
-// Module Name: vga_top_test
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
+// Hardware initial test for vga_controller
+// visible screen shows one color, set by 12 switches
+// sw[11:8] = red, sw[7:4] = green, sw[3:0] = blue
+// adapted from https://github.com/BlagojeBlagojevic/vga_verilog/blob/main/top.v
 
 module vga_top_test(
-
+    input logic clk,
+    input logic btnC,
+    input logic [11:0] sw,
+    output logic [3:0] vgaRed,
+    output logic [3:0] vgaGreen,
+    output logic [3:0] vgaBlue,
+    output logic Hsync,
+    output logic Vsync
     );
+    
+    logic rst;
+    assign rst = btnC;
+    logic video_on;
+    
+    vga_controller u_vga (
+        .clk(clk),
+        .rst(rst),
+        .hsync(Hsync),
+        .vsync(Vsync),
+        .video_on(video_on),
+        .pix_tick(pix_tick),
+        .frame_tick(frame_tick),
+        .x(x),
+        .y(y)
+    );
+    
+    logic [11:0] rgb_reg;
+    always_ff @(posedge clk) begin 
+        if(rst) rgb_reg <= 12'h0000;
+        else rgb_reg <= video_on ? sw:12'h0000;
+    end
+    assign vgaRed = rgb_reg[11:8];
+    assign vgaGreen = rgb_reg[7:4];
+    assign bgaBlue = rgb_reg[3:0];
+    
+    
+   
 endmodule
