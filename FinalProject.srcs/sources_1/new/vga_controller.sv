@@ -2,7 +2,9 @@
 // VGA timing for 640x480 @ 60Hz on the Basys 100MHz clock
 // 800 pixels/line * 525 lines/frame * 60 frames/s = ~25.2M pixels/s
 // per vga_tim.jpg
-// Adapted from https://github.com/BlagojeBlagojevic/vga_verilog/tree/main
+// Adapted from https://github.com/BlagojeBlagojevic/vga_verilog/tree/main.
+// Author's HF and HB were swapped from standard, so this code reflects
+// standard convention, with vga_tim_corrected.jpg illustrating the correct behavior
 module vga_controller(
         input logic clk,
         input logic rst,
@@ -17,8 +19,8 @@ module vga_controller(
     
     // total horizontal width of screen
     parameter int HD = 640;//horziontal display area width
-    parameter int HF = 48; // horizontal front porch width
-    parameter int HB = 16; // horizontal back porch width
+    parameter int HF = 16; // horizontal front porch width
+    parameter int HB = 48; // horizontal back porch width
     parameter int HR = 96; // horizaontal retrace width
     parameter int HMAX = HD+HF+HB+HR-1; // max value of horizontal counter = 799
     
@@ -75,8 +77,9 @@ module vga_controller(
             end // end always_comb begin
         end
         
-        assign h_sync_next = (h_count_reg >= (HD+HB) && h_count_reg <= (HD+HB+HR-1));
-        assign v_sync_next = (v_count_reg >= (VD+VB) && v_count_reg <= (VD+VB+VR-1));
+        // sync pulses low during retrace region
+        assign h_sync_next = ~((h_count_reg >= HD+HF) && h_count_reg <= (HD+HF+HR-1));
+        assign v_sync_next = ~((v_count_reg >= VD+VF) && (v_count_reg <= VD+VB+VR-1));
         assign video_on = (h_count_reg < HD) && (v_count_reg < VD);
         assign frame_tick = pix_tick && (h_count_reg == 0) && (v_count_reg == VD);
         
