@@ -5,6 +5,7 @@
 //IDLE waits for cmd_start or similar button, then the difficulty switches are latched
 //BUSY goes through frame ticks and datapath advances game steps
 //DONE holds the final screen and score is output to the seg7 display, then goes back to IDLE
+//**WIP** Make sure it follows states and expected logic properly
 
 module game_controller (
     input logic clk,
