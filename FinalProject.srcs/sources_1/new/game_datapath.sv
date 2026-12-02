@@ -2,6 +2,7 @@
 
 //Datapath logic for the game states and advancements for the full FSMD
 //screen is 640 x 480, coordinates are 10 bits wide
+//**WIP** Needs filled in data
 
 module game_datapath (
     input logic clk,
