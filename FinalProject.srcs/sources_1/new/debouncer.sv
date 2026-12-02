@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-//Debouncer module for any button inputs 
+//Debouncer module for any button inputs, follows similar logic of tick/pulse generators 
 
 module debouncer #(parameter int DEBOUNCE_CYCLES = 1_000_000) (
     input logic clk,
