@@ -18,6 +18,8 @@ module vga_top_test(
     logic rst;
     assign rst = btnC;
     logic video_on;
+    logic pix_tick, frame_tick; // unused here, declared so they aren't implicit nets
+    logic [9:0] x, y;           // unused here, must be 10 bits
     
     vga_controller u_vga (
         .clk(clk),
@@ -33,12 +35,12 @@ module vga_top_test(
     
     logic [11:0] rgb_reg;
     always_ff @(posedge clk) begin 
-        if(rst) rgb_reg <= 12'h0000;
-        else rgb_reg <= video_on ? sw:12'h0000;
+        if(rst) rgb_reg <= 12'h000;
+        else rgb_reg <= video_on ? sw : 12'h000; // must be black outside 640x480
     end
     assign vgaRed = rgb_reg[11:8];
     assign vgaGreen = rgb_reg[7:4];
-    assign bgaBlue = rgb_reg[3:0];
+    assign vgaBlue = rgb_reg[3:0];
     
     
    
