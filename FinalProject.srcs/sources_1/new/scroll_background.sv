@@ -21,7 +21,7 @@ module scroll_background #(
     assign tile_col = x[5:0];               // x mod 64
     assign tile_row = y[5:0] - scroll;      // (y - scroll) mod 64
 
-    sprite_rom #(.DEPTH(64*64), .MEM_FILE("stars.mem")) u_star_rom (
+        read_sprite_mem #(.DEPTH(64*64), .MEM_FILE("stars.mem")) u_star_rom (
         .clk  (clk),
         .addr ({tile_row, tile_col}),       // row * 64 + column
         .data (rgb)
