@@ -2,7 +2,9 @@
 
 //top level module to combine controller, datapath, difficulty configurations
 
-module game_fsmd (
+module game_fsmd 
+    import game_pkg::*;
+(
     input logic clk,
     input logic rst,    //synchronous active high
     input logic frame_tick,
@@ -23,12 +25,13 @@ module game_fsmd (
 
     //the sprite/VGA logic
     output logic [9:0] player_x,    //Ship y does not change
-    output logic [31:0] invader_alive,
-    output logic [9:0] invader_x,
-    output logic [9:0] invader_y,
-    output logic active_missile,
-    output logic [9:0] missile_x,
-    output logic [9:0] missile_y,
+    output logic [N_ENEMY-1:0] invader_alive,
+    output logic [N_ENEMY-1:0] invader_type,
+    output logic [N_ENEMY-1:0] invader_x,
+    output logic [N_ENEMY-1:0] invader_y,
+    output logic [N_MISSILES-1:0] active_missile,
+    output logic [N_MISSILES-1:0] missile_x,
+    output logic [N_MISSILES-1:0][9:0] missile_y,
 
     //seg7_score and the LEDs
     output logic [15:0] score_bcd,
@@ -70,7 +73,9 @@ module game_fsmd (
         .sw_diff(sw_diff),
         .capture_configuration(capture_configuration),
         .diff_mode(diff_mode),
-        .step_period(step_period)
+        .spawn_period(spawn_period),
+        .fall_speed(fall_speed),
+        .asteroid_ratio(asteroid_ratio)
     );
 
     game_datapath u_dp (
@@ -81,10 +86,13 @@ module game_fsmd (
         .cmd_left(cmd_left),
         .cmd_right(cmd_right),
         .cmd_shoot(cmd_shoot),
-        .step_period(step_period),
+        .spawn_period(spawn_period),
+        .fall_speed(fall_speed),
+        .asteroid_ratio(asteroid_ratio),
         .player_dead(player_dead),
         .player_x(player_x),
         .invader_alive(invader_alive),
+        .enemy_type(enemy_kind),
         .invader_x(invader_x),
         .invader_y(invader_y),
         .active_missile(active_missile),

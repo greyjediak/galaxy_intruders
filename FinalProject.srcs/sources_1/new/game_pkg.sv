@@ -26,22 +26,30 @@ package game_pkg;
     localparam int ASTEROID_FRAMES = 4; // rotating ateroid from sprite sheet
     
     // Missiles: plain non aseprite rectangles 
-    localparam int N_MISSILE     = 4;                             // missile slots
+    localparam int N_MISSILES     = 4;                             // missile slots
     localparam int MISSILE_W     = 4;
     localparam int MISSILE_H     = 12;
     localparam int MISSILE_SPEED = 8;                             // pixels per frame (480 per second)
 
+    // flame placed insiide the rocket box
+    localparam int FLAME_W = 64, FLAME_H = 64;
+    localparam int FLAME_DX = 8, FLAME_DY = 96;
     localparam int PTS_ALIEN = 1;
     localparam int PTS_ASTEROID = 2;
     
     //localparam int POINTS_PER_KILL = 10;
     
+    // figure out is point inside the box whose top left corner is bx, by
+    function automatic logic in_box(input logic [9:0] point_x, point_y, box_x, box_y, input int w, h);
+        // x has to be in the box and inside the parameters of the width and box, same with y,
+        return (point_x >= box_x) && (point_x < box_x + w) && (point_y >= box_y) && (point_y < box_y +h);
+    endfunction
     /*  BOX OVERLAP LOGIC   */
     function automatic logic boxes_overlap(
         input logic [9:0] ax, ay, 
         input int aw, input ah,
-        input logic [9:0] bx, by,
-        input int bw, bh);
+        input logic [9:0] box_x, box_y,
+        input int bw, bh
     );
     return (ax < bx +bw) && (bx < ax + aw) && (ay < by +bh) && (by < ay + ah);
     endfunction
