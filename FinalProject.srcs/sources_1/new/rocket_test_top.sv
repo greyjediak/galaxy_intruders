@@ -74,8 +74,8 @@ module rocket_test_top #(
 
     // ---- stage 1: the ROMs answer one clk later, so delay the flags by one clk to match ----
     logic [11:0] rk_data, fl_data;
-    sprite_rom #(.DEPTH(ROCKET_W*ROCKET_H), .MEM_FILE("rocket_blue_body.mem")) u_rocket_rom (.clk(clk), .addr(rk_addr), .data(rk_data));
-    sprite_rom #(.DEPTH(4*FLAME_W*FLAME_H), .MEM_FILE("flame_4frames.mem"))    u_flame_rom  (.clk(clk), .addr(fl_addr), .data(fl_data));
+    read_sprite_mem #(.DEPTH(ROCKET_W*ROCKET_H), .MEM_FILE("rocket_blue.mem")) u_rocket_rom (.clk(clk), .addr(rk_addr), .data(rk_data));
+    read_sprite_mem #(.DEPTH(4*FLAME_W*FLAME_H), .MEM_FILE("flame_4_frame.mem"))    u_flame_rom  (.clk(clk), .addr(fl_addr), .data(fl_data));
 
     logic in_rocket_d, in_flame_d, video_on_d, hsync_d, vsync_d;
     always_ff @(posedge clk) begin
