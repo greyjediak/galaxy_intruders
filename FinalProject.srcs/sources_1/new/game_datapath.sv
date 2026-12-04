@@ -12,6 +12,7 @@
 module game_datapath (
     input logic clk,
     input logic rst,
+    input logic vga_rst,
     //Control signals
     input logic start_game,
     input logic step_en,    //Advance a game step
@@ -51,6 +52,28 @@ module game_datapath (
     logic [15:0] score_bcd_next;
     logic [7:0] step_count_next;
     logic active_missile_next, player_dead_next;
+    
+    module game_renderer
+#(
+    parameter int ANIM_PERIOD = 8 // frames per animation step
+)(
+    .clk(clk),
+    .rst(vga_rst), // from vga controller, not game rst
+    .x(player_x), 
+    .y(player_y),
+    .video_on(video_on), // TODO
+    .hsync_in(hsync_on), 
+    .vsync_in(vsync_in),
+    .frame_tick(frame_tick),
+    .player_x(player_x),
+    input logic [N_ENEMY-1:0] enemy_active,
+    input logic [N_ENEMY-1:0] enemy_type,
+    input logic [N_ENEMY-1:0][9:0] enemy_x, enemy_y,
+    input logic [N_MISSILE-1:0] missile_active,
+    input logic [N_MISSILE-1:0][9:0] missile_x, missile_y,
+    output logic[3:0] vgaRed, vgaGreen, vgaBlue,
+    output logic Hsync, Vsync
+    );
 
     always_comb begin
         //Defaults
@@ -65,8 +88,6 @@ module game_datapath (
         score_bcd_next = score_bcd;
         player_dead_next = player_dead;
 
-        // draw background and scroll upon startup
-        scroll_background (.clk(clk), .rst(rst), .x(x), .y(y), .frame(tick), .rgb(rgb));
 
         //start
 
