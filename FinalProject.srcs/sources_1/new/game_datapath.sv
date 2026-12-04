@@ -3,6 +3,11 @@
 //Datapath logic for the game states and advancements for the full FSMD
 //screen is 640 x 480, coordinates are 10 bits wide
 //**WIP** Needs filled in data
+// The datapath and the renderer are the main visual controls for the game.
+// game_pkg holds every sprite size plus sprite box rules.
+// datapath holds movement, hit tracking, score, and alien death
+// game renderer controls pixel color based on the game state
+
 
 module game_datapath (
     input logic clk,

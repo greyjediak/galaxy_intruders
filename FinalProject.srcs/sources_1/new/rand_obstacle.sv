@@ -32,4 +32,5 @@ module rand_obstacle#(
         if (rst) random <= SEED;
         // shift left new bit 
         else random <= {random[14:0], random[15] ^ random[13] ^ random[12] ^ random[10]};
+        end
 endmodule
