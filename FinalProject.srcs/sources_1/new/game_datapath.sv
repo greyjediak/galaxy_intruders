@@ -3,6 +3,11 @@
 //Datapath logic for the game states and advancements for the full FSMD
 //screen is 640 x 480, coordinates are 10 bits wide
 //**WIP** Needs filled in data
+// The datapath and the renderer are the main visual controls for the game.
+// game_pkg holds every sprite size plus sprite box rules.
+// datapath holds movement, hit tracking, score, and alien death
+// game renderer controls pixel color based on the game state
+
 
 module game_datapath (
     input logic clk,
@@ -34,22 +39,6 @@ module game_datapath (
     localparam logic [9:0] SCREEN_W = 10'd640;
     localparam logic [9:0] SCREEN_H = 10'd480;
 
-    //TODO: overall sprite sizes, screen etc. Placeholders given as courtesy of Claude
-    localparam logic [9:0] PLAYER_W        = 10'd0;
-    localparam logic [9:0] PLAYER_Y        = 10'd0;   //Ship y (constant)
-    localparam logic [9:0] PLAYER_START_X  = 10'd0;
-    localparam logic [9:0] PLAYER_SPEED    = 10'd0;   //Pixels per frame
-    localparam logic [9:0] MISSILE_W       = 10'd0;
-    localparam logic [9:0] MISSILE_H       = 10'd0;
-    localparam logic [9:0] MISSILE_SPEED   = 10'd0;   //Pixels per frame
-    localparam int         INV_COLS        = 0;       //Invaders per row (INV_COLS * INV_ROWS = 32)
-    localparam int         INV_ROWS        = 0;
-    localparam logic [9:0] INV_W           = 10'd0;   //Size of one invader cell
-    localparam logic [9:0] INV_H           = 10'd0;
-    localparam logic [9:0] INV_START_X     = 10'd0;   //Formation start position
-    localparam logic [9:0] INV_START_Y     = 10'd0;
-    localparam logic [9:0] INV_STEP_Y      = 10'd0;   //Pixels the invaders move down per invader step
-
     localparam int POINTS_PER_KILL = 10; //assume each invader killed gives 10 points
 
     //local logic for frame counts and shoot timing
@@ -65,7 +54,7 @@ module game_datapath (
 
     always_comb begin
         //Defaults
-        play_x_next = player_x;
+        player_x_next = player_x;
         invader_alive_next = invader_alive;
         invader_x_next = invader_x;
         invader_y_next = invader_y;
@@ -75,6 +64,11 @@ module game_datapath (
         missile_y_next = missile_y;
         score_bcd_next = score_bcd;
         player_dead_next = player_dead;
+
+        // draw background and scroll upon startup
+        scroll_background (.clk(clk), .rst(rst), .x(x), .y(y), .frame(tick), .rgb(rgb));
+
+        //start
 
         if (step_en) begin
             //TODO: ship movement where it moves left and right by a value of speed per step

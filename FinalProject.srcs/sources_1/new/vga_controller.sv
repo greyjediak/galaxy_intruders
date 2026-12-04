@@ -72,14 +72,14 @@ module vga_controller(
             if (pix_tick) begin
                 if (h_count_reg == HMAX) begin
                     if ((v_count_reg == VMAX)) v_count_next = 0;
-                    else v_count_next = v_count_reg++;
+                    else v_count_next = v_count_reg + 1'b1;
                 end // end h_count_reg == HMAX
             end // end always_comb begin
         end
         
         // sync pulses low during retrace region
         assign h_sync_next = ~((h_count_reg >= HD+HF) && h_count_reg <= (HD+HF+HR-1));
-        assign v_sync_next = ~((v_count_reg >= VD+VF) && (v_count_reg <= VD+VB+VR-1));
+        assign v_sync_next = ~((v_count_reg >= VD+VF) && (v_count_reg <= VD+VF+VR-1)); // lines 490-491
         assign video_on = (h_count_reg < HD) && (v_count_reg < VD);
         assign frame_tick = pix_tick && (h_count_reg == 0) && (v_count_reg == VD);
         
