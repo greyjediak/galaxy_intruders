@@ -3,7 +3,8 @@
 // sw[1:0] = difficulty, read at start and every frame while playing
 
 module galaxy_top
-    import game_pkg::*;
+   import game_pkg::*;
+    #(parameter bit ENABLE_KEYBOARD = 1'b1) //0 = baseline (buttons only), 1 = advanced (buttons + PS/2)
 (
     input  logic        clk,
     input  logic        btnC, btnU, btnL, btnR, btnD,
@@ -42,21 +43,31 @@ module galaxy_top
     logic       us_tick, ps2_data_s, ps2_clk_fall, kb_valid;
     logic [7:0] kb_code;
     logic       kb_left, kb_right, kb_shoot, kb_enter, kb_reset;
-//    tick_generator #(.DIVISOR(100)) u_us (.clk(clk), .rst(rst), .tick(us_tick));   // 1 us for the ps2_rx timeout
-//    ps2_sync u_ps2_sync (
-//        .clk(clk), .rst(rst), .ps2_clk(PS2Clk), .ps2_data(PS2Data),
-//        .data_s(ps2_data_s), .clk_fall(ps2_clk_fall)
-//    );
-//    ps2_rx u_ps2_rx (
-//        .clk(clk), .rst(rst), .clk_fall(ps2_clk_fall), .data_s(ps2_data_s), .tick(us_tick),
-//        .data(kb_code), .valid(kb_valid), .frame_err(), .timeout()
-//    );
-//    keeb_decoder u_kb (
-//        .clk(clk), .rst(rst), .code(kb_code), .code_valid(kb_valid),
-//        .kb_left(kb_left), .kb_right(kb_right), .kb_shoot(kb_shoot),
-//        .kb_enter(kb_enter), .kb_reset(kb_reset)
-//    );
 
+    generate
+        if (ENABLE_KEYBOARD) begin : g_kb
+            tick_generator #(.DIVISOR(100)) u_us (.clk(clk), .rst(rst), .tick(us_tick));   // 1 us for the ps2_rx timeout
+            ps2_sync u_ps2_sync (
+                .clk(clk), .rst(rst), .ps2_clk(PS2Clk), .ps2_data(PS2Data),
+                .data_s(ps2_data_s), .clk_fall(ps2_clk_fall)
+            );
+            ps2_rx u_ps2_rx (
+                .clk(clk), .rst(rst), .clk_fall(ps2_clk_fall), .data_s(ps2_data_s), .tick(us_tick),
+                .data(kb_code), .valid(kb_valid), .frame_err(), .timeout()
+            );
+            keeb_decoder u_kb (
+                .clk(clk), .rst(rst), .code(kb_code), .code_valid(kb_valid),
+                .kb_left(kb_left), .kb_right(kb_right), .kb_shoot(kb_shoot),
+                .kb_enter(kb_enter), .kb_reset(kb_reset)
+            );
+        end else begin : g_no_kb
+            //baseline: keyboard commands tied off so the game only sees buttons
+            assign {kb_left, kb_right, kb_shoot, kb_enter, kb_reset} = '0;
+            assign {us_tick, ps2_data_s, ps2_clk_fall, kb_valid} = '0;
+            assign kb_code = '0;
+        end
+    endgenerate
+    
     // game
     logic [9:0]                  player_x;
     logic [N_ENEMY-1:0]          invader_alive, invader_type;
