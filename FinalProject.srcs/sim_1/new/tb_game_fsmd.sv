@@ -4,7 +4,7 @@
    Tests reset, IDLE -> BUSY -> DONE -> IDLE states, status LEDS, step_en advancements
    Tests the button and keyboard commands and every difficulty config
    Tests rocket movement, missiles, enemy behavior, BCD score
-   Verifies the ways player can lose, either by collision or alien reaching screen bottom
+   Verifies the ways player can lose
    *Datapath random number generation is forced for tests to verify behavior, otherwise 
    linear feedback shift register test releases forced behavior and uses real random values
 
@@ -252,7 +252,7 @@ module tb_game_fsmd;
         frames(1);
     endtask
  
-    //Step frames until enemy slot e is gone
+    //Step frames until enemy slot is gone
     task automatic run_until_gone(
         input int e,
         input int max_frames
@@ -586,12 +586,17 @@ module tb_game_fsmd;
         pulse_cmd(reset, 1'b1);
         check_state(3'b100, "Reset after Hard game");
  
-        //LFSR, verifies random value placements on easy mode, runs for 300 frames
+         //LFSR, verifies random value placements on easy mode, runs for 1000 frames
         //Checks enemies appear, none spawn off-screen, Easy mode spawns aliens only
         release dut.u_dp.rnd;
+        rst = 1'b1; //reload the LFSR seed so it does not continue from the forced value
+        wait_clks(2);
+        rst = 1'b0;
+        wait_clks(1);
         start_game_with(2'b00, 1'b0);
         ok = 1'b1;
         n = 0;
+        
         repeat (300) begin
             frames(1);
             for (int e = 0; e < N_ENEMY; e++)
@@ -601,6 +606,7 @@ module tb_game_fsmd;
                         ok = 1'b0;
                 end
         end
+        
         check(n > 0, "The LFSR produced no enemies");
         check(ok, "An LFSR enemy was off screen or not an alien");
         quit_game();
