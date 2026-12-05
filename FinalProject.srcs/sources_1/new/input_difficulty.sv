@@ -8,7 +8,7 @@ module input_difficulty (
     input logic clk,
     input logic rst,    //active high synchronous reset
     input logic [1:0] sw_diff,  //Basys3 switches sw[1:0]
-    input logic capture_configuration, //Capture switch configuration on game start
+    input logic capture_configuration, //Capture switch configuration on game start and each frame while playing
     output logic [1:0] diff_mode,
     output logic [7:0] spawn_period, //frames between new enemies
     output logic [1:0] fall_speed,  //pixels each enemy falls per frame
@@ -35,14 +35,14 @@ module input_difficulty (
     always_comb begin
         case (diff_mode)
             // Easy: aliens only, 1 enemy per 1.5s 
-            2'b00: spawn_period = 8'd90; fall_speed = 2'd1; asteroid_ratio = 2'd0; 
+            2'b00: begin spawn_period = 8'd90; fall_speed = 2'd1; asteroid_ratio = 2'd0; end
             // Medium/Normal: half aliens, half asteroids, 1 per 1s
-            2'b01: spawn_period = 8'd60; fall_speed = 2'd1; asteroid_ratio = 2'd2; 
+            2'b01: begin spawn_period = 8'd60; fall_speed = 2'd1; asteroid_ratio = 2'd2; end
             // Hard: 1 per 0.67s, falls 2x faster
-            2'b10: spawn_period = 8'd40; fall_speed = 2'd2; asteroid_ratio = 2'd2;
-            // Extreme: 1 per 0.4s falls 3x faster
-            2'b11: spawn_period = 8'd24;  fall_speed = 2'3; asteroid_ratio = 2'd2 
-            default: spawn_period = 8'd60; fall_speed = 2'd1; asteroid_ratio = 2'd2; 
+            2'b10: begin spawn_period = 8'd40; fall_speed = 2'd2; asteroid_ratio = 2'd2; end
+            // Impossible mode, don't attempt if you care about not losing: 1 per 0.4s falls 3x faster
+            2'b11: begin spawn_period = 8'd24;  fall_speed = 2'd3; asteroid_ratio = 2'd2; end
+            default: begin spawn_period = 8'd60; fall_speed = 2'd1; asteroid_ratio = 2'd2; end
         endcase 
     end
 endmodule 

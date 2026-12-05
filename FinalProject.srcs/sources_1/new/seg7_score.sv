@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-// Final score of player gets displayed on the four-digit seven segment display during the DONE state
+// Score of player gets displayed on the four-digit seven segment display during the BUSY and DONE states
 // To illuminate a segment, common anode must be high and cathode signals driven low
 // Guide used for display https://www.fpga4student.com/2017/09/seven-segment-led-display-controller-basys3-fpga.html
 
@@ -9,7 +9,7 @@ module seg7_score (
     input logic clk,
     input logic rst,
     input logic [15:0] score_bcd, //Separate into four 4-bit chuncks for each digit on Basys3
-    input logic display, //boolean for triggering display; **control signal "display = (state == DONE)"
+    input logic display, //boolean for triggering display; **control signal "display = (state == BUSY) | (state == DONE)"
     output logic [6:0] seg,
     output logic [3:0] an,
     output logic dp

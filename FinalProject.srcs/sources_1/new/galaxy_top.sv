@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 // Controls: arrows move, space shoots, enter starts, esc resets (or btnL/btnR/btnU/btnD/btnC)
-// sw[1:0] = difficulty, read when the game starts
+// sw[1:0] = difficulty, read at start and every frame while playing
 
 module galaxy_top
     import game_pkg::*;
@@ -42,20 +42,20 @@ module galaxy_top
     logic       us_tick, ps2_data_s, ps2_clk_fall, kb_valid;
     logic [7:0] kb_code;
     logic       kb_left, kb_right, kb_shoot, kb_enter, kb_reset;
-    tick_generator #(.DIVISOR(100)) u_us (.clk(clk), .rst(rst), .tick(us_tick));   // 1 us for the ps2_rx timeout
-    ps2_sync u_ps2_sync (
-        .clk(clk), .rst(rst), .ps2_clk(PS2Clk), .ps2_data(PS2Data),
-        .data_s(ps2_data_s), .clk_fall(ps2_clk_fall)
-    );
-    ps2_rx u_ps2_rx (
-        .clk(clk), .rst(rst), .clk_fall(ps2_clk_fall), .data_s(ps2_data_s), .tick(us_tick),
-        .data(kb_code), .valid(kb_valid), .frame_err(), .timeout()
-    );
-    keeb_decoder u_kb (
-        .clk(clk), .rst(rst), .code(kb_code), .code_valid(kb_valid),
-        .kb_left(kb_left), .kb_right(kb_right), .kb_shoot(kb_shoot),
-        .kb_enter(kb_enter), .kb_reset(kb_reset)
-    );
+//    tick_generator #(.DIVISOR(100)) u_us (.clk(clk), .rst(rst), .tick(us_tick));   // 1 us for the ps2_rx timeout
+//    ps2_sync u_ps2_sync (
+//        .clk(clk), .rst(rst), .ps2_clk(PS2Clk), .ps2_data(PS2Data),
+//        .data_s(ps2_data_s), .clk_fall(ps2_clk_fall)
+//    );
+//    ps2_rx u_ps2_rx (
+//        .clk(clk), .rst(rst), .clk_fall(ps2_clk_fall), .data_s(ps2_data_s), .tick(us_tick),
+//        .data(kb_code), .valid(kb_valid), .frame_err(), .timeout()
+//    );
+//    keeb_decoder u_kb (
+//        .clk(clk), .rst(rst), .code(kb_code), .code_valid(kb_valid),
+//        .kb_left(kb_left), .kb_right(kb_right), .kb_shoot(kb_shoot),
+//        .kb_enter(kb_enter), .kb_reset(kb_reset)
+//    );
 
     // game
     logic [9:0]                  player_x;
@@ -91,9 +91,9 @@ module galaxy_top
         .vgaRed(vgaRed), .vgaGreen(vgaGreen), .vgaBlue(vgaBlue), .Hsync(Hsync), .Vsync(Vsync)
     );
 
-    // score on the 7-seg when the game is over
+    // score on the 7-seg, updates live as points are earned and holds on game over
     seg7_score u_score (
-        .clk(clk), .rst(rst), .score_bcd(score_bcd), .display(led_done),
+        .clk(clk), .rst(rst), .score_bcd(score_bcd), .display(led_busy | led_done),
         .seg(seg), .an(an), .dp(dp)
     );
 

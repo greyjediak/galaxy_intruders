@@ -80,8 +80,10 @@ module game_controller (
             BUSY: begin
                 if (cmd_reset)
                     start_game = 1'b1; 
-                else
+                else begin
                     step_en = frame_tick;   //game step per frame
+                    capture_configuration = frame_tick;  //re-read sw[1:0] each frame so difficulty can change mid-game
+                end
             end
             DONE: begin
                 if (cmd_start || cmd_reset)

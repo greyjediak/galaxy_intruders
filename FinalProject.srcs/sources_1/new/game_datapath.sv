@@ -54,8 +54,68 @@ module game_datapath
     logic [15:0]                 score_bcd_next;
     logic                        player_dead_next;
 
-    logic fired, spawned, hit;
-    int   kills;                                 // tens of points earned this frame
+    logic fired, spawned;
+
+    // ---- precomputed results, for timing ----
+    // The game state only changes on step_en (once per frame, ~420,000 clocks apart), so the
+    // collision checks are worked out ahead of time in three short registered stages that are
+    // recomputed every clock. Each step_en then just applies the stored results.
+    // All stages clear on rst/start_game so nothing from the previous game carries over.
+    //   A: hit_mx, crash_mx, fall_mx       overlap and fall-off tests
+    //   B: kill_e, kill_m, kill_pts        which missile destroys which enemy, points earned
+    //   C: score_plus                      score_bcd + kill_pts in BCD
+    logic [N_MISSILES-1:0][N_ENEMY-1:0] hit_mx;     // missile m overlaps enemy e
+    logic [N_ENEMY-1:0]                 crash_mx;   // enemy e overlaps the rocket body
+    logic [N_ENEMY-1:0]                 fall_mx;    // enemy e reaches the bottom this frame
+    logic [N_ENEMY-1:0]                 kill_e, kill_e_c;
+    logic [N_MISSILES-1:0]              kill_m, kill_m_c;
+    logic [4:0]                         kill_pts;   // tens of points this frame (at most 8)
+    int                                 kill_pts_c;
+    logic [15:0]                        score_plus;
+
+    // stage B logic: each missile destroys at most one enemy, each enemy is destroyed at most once,
+    // and an enemy that falls off the bottom this frame can't be hit
+    always_comb begin
+        kill_e_c = '0;  kill_m_c = '0;  kill_pts_c = 0;
+        for (int m = 0; m < N_MISSILES; m++)
+            for (int e = 0; e < N_ENEMY; e++)
+                if (!kill_m_c[m] && !kill_e_c[e] && hit_mx[m][e] && !fall_mx[e]) begin
+                    kill_e_c[e] = 1'b1;
+                    kill_m_c[m] = 1'b1;
+                    kill_pts_c += (enemy_type[e] == ASTEROID) ? PTS_ASTEROID : PTS_ALIEN;
+                end
+    end
+
+    always_ff @(posedge clk) begin
+        if (rst || start_game) begin
+            hit_mx     <= '0;
+            crash_mx   <= '0;
+            fall_mx    <= '0;
+            kill_e     <= '0;
+            kill_m     <= '0;
+            kill_pts   <= '0;
+            score_plus <= '0;
+        end else begin
+            // stage A
+            for (int m = 0; m < N_MISSILES; m++)
+                for (int e = 0; e < N_ENEMY; e++)
+                    hit_mx[m][e] <= missile_active[m] && enemy_active[e] &&
+                                    boxes_overlap(missile_x[m], missile_y[m], MISSILE_W, MISSILE_H,
+                                                  enemy_x[e],   enemy_y[e],   ENEMY_W,   ENEMY_H);
+            for (int e = 0; e < N_ENEMY; e++) begin
+                crash_mx[e] <= enemy_active[e] &&
+                               boxes_overlap(enemy_x[e], enemy_y[e], ENEMY_W, ENEMY_H,
+                                             player_x,   PLAYER_Y,   PLAYER_W, PLAYER_BODY_H);
+                fall_mx[e]  <= enemy_active[e] && (enemy_y[e] + fall_speed >= SCREEN_H - ENEMY_H);
+            end
+            // stage B
+            kill_e   <= kill_e_c;
+            kill_m   <= kill_m_c;
+            kill_pts <= 5'(kill_pts_c);
+            // stage C
+            score_plus <= bcd_add_tens(score_bcd, kill_pts);
+        end
+    end
 
     always_comb begin
         // defaults: hold
@@ -70,7 +130,7 @@ module game_datapath
         spawn_cnt_next      = spawn_cnt;
         score_bcd_next      = score_bcd;
         player_dead_next    = player_dead;
-        fired = 1'b0;  spawned = 1'b0;  hit = 1'b0;  kills = 0;
+        fired = 1'b0;  spawned = 1'b0;
 
         if (step_en) begin
             // 1. ROCKET: left/right, both held = stay, never leaves the screen
@@ -95,7 +155,7 @@ module game_datapath
             // 3. ENEMIES FALL: an alien reaching the bottom ends the game, an asteroid just leaves
             for (int e = 0; e < N_ENEMY; e++)
                 if (enemy_active[e]) begin
-                    if (enemy_y[e] + fall_speed >= SCREEN_H - ENEMY_H) begin
+                    if (fall_mx[e]) begin
                         enemy_active_next[e] = 1'b0;
                         if (enemy_type[e] == ALIEN) player_dead_next = 1'b1;
                     end else
@@ -118,25 +178,15 @@ module game_datapath
             end
 
             // 5. HITS: each missile can destroy one enemy; an enemy can only be destroyed once
-            for (int m = 0; m < N_MISSILES; m++) begin
-                hit = 1'b0;
-                for (int e = 0; e < N_ENEMY; e++)
-                    if (!hit && missile_active[m] && enemy_active[e] && enemy_active_next[e] &&
-                        boxes_overlap(missile_x[m], missile_y[m], MISSILE_W, MISSILE_H,
-                                      enemy_x[e],   enemy_y[e],   ENEMY_W,   ENEMY_H)) begin
-                        enemy_active_next[e]   = 1'b0;
-                        missile_active_next[m] = 1'b0;
-                        kills += (enemy_type[e] == ASTEROID) ? PTS_ASTEROID : PTS_ALIEN;
-                        hit = 1'b1;
-                    end
-            end
-            if (kills != 0) score_bcd_next = bcd_add_tens(score_bcd, kills);
+            for (int e = 0; e < N_ENEMY; e++)
+                if (kill_e[e]) enemy_active_next[e] = 1'b0;
+            for (int m = 0; m < N_MISSILES; m++)
+                if (kill_m[m]) missile_active_next[m] = 1'b0;
+            if (kill_pts != 0) score_bcd_next = score_plus;
 
             // cRASH: any enemy touching the rocket body ends the game
             for (int e = 0; e < N_ENEMY; e++)
-                if (enemy_active[e] &&
-                    boxes_overlap(enemy_x[e], enemy_y[e], ENEMY_W, ENEMY_H,
-                                  player_x,   PLAYER_Y,   PLAYER_W, PLAYER_BODY_H))
+                if (crash_mx[e])
                     player_dead_next = 1'b1;
         end
     end
