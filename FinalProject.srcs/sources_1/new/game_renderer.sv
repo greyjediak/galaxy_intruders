@@ -29,7 +29,7 @@ import game_pkg::*;
     );
     
     // animation counter
-    logic [1:0] anim;                                  // 0..3; aliens use only anim[0]
+    logic [1:0] anim;                                  // 0..3
     logic [$clog2(ANIM_PERIOD+1)-1:0] anim_cnt;
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -43,8 +43,7 @@ import game_pkg::*;
     /*  STAGE 0 box tests and ROM addresses*/
     logic in_rocket, in_flame, in_missile, in_enemy, enemy_is_ast;
     logic [9:0]  r_col, r_row, flame_col, flame_row, enemy_col, enemy_row;
-    logic [13:0] r_addr, flame_addr, asteroid_addr;
-    logic [12:0] alien_addr;
+    logic [13:0] r_addr, flame_addr, asteroid_addr, alien_addr;
     
     always_comb begin
         in_rocket = in_box(x, y, player_x, PLAYER_Y, PLAYER_W, PLAYER_H);
@@ -74,25 +73,25 @@ import game_pkg::*;
                 enemy_col = x - enemy_x[e];
                 enemy_row = y - enemy_y[e];
              end
-       alien_addr = {anim[0], enemy_row[5:0], enemy_col[5:0]}; // two frames
+       alien_addr = {anim, enemy_row[5:0], enemy_col[5:0]}; // 4 frames
        asteroid_addr = {anim, enemy_row[5:0], enemy_col[5:0]}; // 4 frames
     end       
     /*  STAGE 1 */
-    logic [11:0] rk_data, fl_data, al_data, ast_data, star_data;
+    logic [11:0] r_data, fl_data, al_data, ast_data, star_data;
     // read in the rocket
     read_sprite_mem #(.DEPTH(PLAYER_W*PLAYER_H),            
                         .MEM_FILE("rocket_blue.mem")
                         ) u_rk_rom (
                         .clk(clk), 
-                        .addr(rk_addr),  
-                        .data(rk_data)
+                        .addr(r_addr),  
+                        .data(r_data)
     );
     //read in four frame flame animation
     read_sprite_mem #(.DEPTH(4*FLAME_W*FLAME_H),
                       .MEM_FILE("flame_4_frame.mem")
                       ) u_fl_rom (
                         .clk(clk), 
-                        .addr(fl_addr),  
+                        .addr(flame_addr),
                         .data(fl_data)
     );
     // read in 2 frame alien animation
@@ -100,8 +99,15 @@ import game_pkg::*;
                       .MEM_FILE("alien1.mem")
     ) u_al_rom(
         .clk(clk), 
-        .addr(al_addr),  
+        .addr(alien_addr),
         .data(al_data)
+   );
+    read_sprite_mem #(.DEPTH(ASTEROID_FRAMES*ENEMY_W*ENEMY_H),
+                      .MEM_FILE("asteroid.mem")
+    ) u_ast_rom(
+        .clk(clk),
+        .addr(asteroid_addr),
+        .data(ast_data)
    );
     
     // DRWA THE MR BACKGROUND
@@ -114,7 +120,7 @@ import game_pkg::*;
     always_ff @(posedge clk) begin
         in_rocket_d <= in_rocket;
         in_flame_d <= in_flame;
-        in_missile_d <= in_flame;
+        in_missile_d <= in_missile;
         in_enemy_d <= in_enemy;
         enemy_is_ast_d <= enemy_is_ast;
         video_on_d <= video_on;
@@ -130,9 +136,9 @@ import game_pkg::*;
         if (!video_on_d) rgb_next = 12'h000;
         else if (in_missile_d)
             rgb_next =  MISSILE_COLOR;
-            else if (in_rocket_d && rocket_data != TRANSPARENT) rgb_next = rocket_data;
-            else if (in_flame_d && flame_data != TRANSPARENT) rgb_next = fl_data;
-            else if (in_enemy_d && enemy_data != TRANSPARENT) rgb_next =  enemy_data;
+            else if (in_rocket_d && r_data != TRANSPARENT) rgb_next = r_data;
+            else if (in_flame_d && fl_data != TRANSPARENT) rgb_next = fl_data;
+            else if (in_enemy_d && en_data != TRANSPARENT) rgb_next =  en_data;
             else rgb_next = star_data;
      end
      always_ff @(posedge clk) begin
@@ -143,5 +149,8 @@ import game_pkg::*;
     assign vgaRed   = rgb_reg[11:8];
     assign vgaGreen = rgb_reg[7:4];
     assign vgaBlue  = rgb_reg[3:0];
+    
+    assign Vsync = vsync_d;
+    assign Hsync = hsync_d;
 
 endmodule

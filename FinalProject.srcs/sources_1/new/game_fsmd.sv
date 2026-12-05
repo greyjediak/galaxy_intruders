@@ -27,10 +27,10 @@ module game_fsmd
     output logic [9:0] player_x,    //Ship y does not change
     output logic [N_ENEMY-1:0] invader_alive,
     output logic [N_ENEMY-1:0] invader_type,
-    output logic [N_ENEMY-1:0] invader_x,
-    output logic [N_ENEMY-1:0] invader_y,
+    output logic [N_ENEMY-1:0][9:0] invader_x,
+    output logic [N_ENEMY-1:0][9:0] invader_y,
     output logic [N_MISSILES-1:0] active_missile,
-    output logic [N_MISSILES-1:0] missile_x,
+    output logic [N_MISSILES-1:0][9:0] missile_x,
     output logic [N_MISSILES-1:0][9:0] missile_y,
 
     //seg7_score and the LEDs
@@ -44,7 +44,8 @@ module game_fsmd
 );
     logic cmd_left, cmd_right, cmd_shoot, cmd_start, cmd_reset;
     logic start_game, capture_configuration, step_en, player_dead;
-    logic [7:0] step_period;
+    logic [7:0] spawn_period;
+    logic [1:0] fall_speed, asteroid_ratio;
 
     assign cmd_left = btn_left  | kb_left;
     assign cmd_right = btn_right | kb_right;
@@ -91,11 +92,11 @@ module game_fsmd
         .asteroid_ratio(asteroid_ratio),
         .player_dead(player_dead),
         .player_x(player_x),
-        .invader_alive(invader_alive),
-        .enemy_type(enemy_kind),
-        .invader_x(invader_x),
-        .invader_y(invader_y),
-        .active_missile(active_missile),
+        .enemy_active(invader_alive),
+        .enemy_type(invader_type),
+        .enemy_x(invader_x),
+        .enemy_y(invader_y),
+        .missile_active(active_missile),
         .missile_x(missile_x),
         .missile_y(missile_y),
         .score_bcd(score_bcd)

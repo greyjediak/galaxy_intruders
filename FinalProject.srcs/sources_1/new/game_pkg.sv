@@ -22,7 +22,7 @@ package game_pkg;
     localparam int ENEMY_W = 64;
     localparam int ENEMY_H = 64;
     localparam logic ALIEN = 1'b0, ASTEROID = 1'b1;
-    localparam int ALIEN_FRAMES = 2;
+    localparam int ALIEN_FRAMES = 4;
     localparam int ASTEROID_FRAMES = 4; // rotating ateroid from sprite sheet
     
     // Missiles: plain non aseprite rectangles 
@@ -44,14 +44,15 @@ package game_pkg;
         // x has to be in the box and inside the parameters of the width and box, same with y,
         return (point_x >= box_x) && (point_x < box_x + w) && (point_y >= box_y) && (point_y < box_y +h);
     endfunction
+    
     /*  BOX OVERLAP LOGIC   */
     function automatic logic boxes_overlap(
         input logic [9:0] ax, ay, 
-        input int aw, input ah,
+        input int aw, ah,
         input logic [9:0] box_x, box_y,
-        input int bw, bh
+        input int box_w, box_h
     );
-    return (ax < bx +bw) && (bx < ax + aw) && (ay < by +bh) && (by < ay + ah);
+    return (ax < box_x + box_w) && (box_x < ax + aw) && (ay < box_y +box_h) && (box_y < ay + ah);
     endfunction
     
     // add score keeper?
