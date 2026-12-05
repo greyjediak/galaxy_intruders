@@ -33,6 +33,8 @@ module rocket_test_top #(
     // ---- VGA timing ----
     logic       hsync_c, vsync_c, video_on, pix_tick, frame_tick;
     logic [9:0] x, y;
+    logic [11:0] star_data;
+    
     vga_controller u_vga (
         .clk(clk), .rst(rst), .hsync(hsync_c), .vsync(vsync_c), .video_on(video_on),
         .pix_tick(pix_tick), .frame_tick(frame_tick), .x(x), .y(y)
@@ -74,6 +76,7 @@ module rocket_test_top #(
 
     // ---- stage 1: the ROMs answer one clk later, so delay the flags by one clk to match ----
     logic [11:0] rk_data, fl_data;
+    scroll_background u_bg (.clk(clk), .rst(rst), .x(x), .y(y), .frame_tick(frame_tick), .rgb(star_data));
     read_sprite_mem #(.DEPTH(ROCKET_W*ROCKET_H), .MEM_FILE("rocket_blue.mem")) u_rocket_rom (.clk(clk), .addr(rk_addr), .data(rk_data));
     read_sprite_mem #(.DEPTH(4*FLAME_W*FLAME_H), .MEM_FILE("flame_4_frame.mem"))    u_flame_rom  (.clk(clk), .addr(fl_addr), .data(fl_data));
 
@@ -92,7 +95,7 @@ module rocket_test_top #(
         if (!video_on_d)                          rgb_next = 12'h000;   // blanking must be black
         else if (in_rocket_d && rk_data != KEY)   rgb_next = rk_data;   // rocket in front
         else if (in_flame_d  && fl_data != KEY)   rgb_next = fl_data;   // flame behind it
-        else                                      rgb_next = NAVY;      // background
+        else                                      rgb_next = star_data; // background
     end
     always_ff @(posedge clk) begin
         if (rst) rgb_reg <= 12'h000;
