@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Adapted from https://github.com/projf/fpgatools
 """Convert a PNG exported from Aseprite into a .mem file for $readmemh.
 
 Pixels are written one per line, row by row from the top, left to right in
