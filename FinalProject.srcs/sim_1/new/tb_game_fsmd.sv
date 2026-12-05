@@ -555,17 +555,24 @@ module tb_game_fsmd;
         spawn_enemy(10'd288, pick_alien);
         fire(1'b0);
         run_until_gone(0, 40);
+        check(score_bcd === 16'h0010,
+                $sformatf("Expected score 0010 after kill, got %0h", score_bcd));
+
         spawn_enemy(10'd0, pick_alien);
-        run_until_done(500, n, timed_out);
-        check(!timed_out, "Timeout: Easy game did not reach DONE within 500 frames");
-        check(n == 416, $sformatf("Expected alien to reach the bottom after 416 frames, got %0d", n));
-        check_state(3'b001, "Easy game over");
+        run_until_gone(0, 500);
+
+        // Alien should disappear, but the game should continue
+        check(invader_alive[0] === 1'b0, "Alien should disappear after reaching the bottom");
+        check_state(3'b010, "Alien reaching the bottom should not end the game");
+        check(dut.player_dead === 1'b0, "Alien reaching the bottom incorrectly killed the player");
+
         frames(5);
-        check(score_bcd === 16'h0010, $sformatf("Expected final score 0010 to hold, got %0h", score_bcd));
-        pulse_cmd(start, 1'b0);
-        check_state(3'b100, "Start after game over");
-        check_cleared("After game over");
- 
+        check_state(3'b010, "Game should remain BUSY after alien leaves");
+        check(score_bcd === 16'h0010,
+                $sformatf("Expected score 0010 to hold, got %0h", score_bcd));
+
+        quit_game();
+        
         //Second full game without rst, Hard: asteroid leaving is harmless, collision ends it
         start_game_with(2'b10, 1'b1);
         check_state(3'b010, "Second full game");
