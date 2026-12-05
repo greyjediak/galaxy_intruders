@@ -55,5 +55,25 @@ package game_pkg;
     return (ax < box_x + box_w) && (box_x < ax + aw) && (ay < box_y +box_h) && (box_y < ay + ah);
     endfunction
     
-    // add score keeper?
+    //Adds n tens to the 4-digit BCD score, where one alien kill = 10 pts. carries ripple tens, hundreds, thousands 
+    function automatic logic [15:0] bcd_add_tens(input logic [15:0] s, input int n);
+        int tens, hundreds, thousands;
+        tens = s[7:4] + n;
+        hundreds = s[11:8];
+        thousands = s[15:12];
+
+        if (tens > 9) begin
+            tens -= 10;
+            hundreds++;
+        end
+        if (hundreds > 9) begin
+            hundreds -= 10;
+            thousands++;
+        end
+        if (thousands > 9) 
+            return 16'h9990;
+        
+        return {4'(thousands), 4'(hundreds), 4'(tens), s[3:0]};
+    endfunction
+
 endpackage
