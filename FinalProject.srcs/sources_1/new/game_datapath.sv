@@ -2,7 +2,6 @@
 
 //Datapath logic for the game states and advancements for the full FSMD
 //screen is 640 x 480, coordinates are 10 bits wide
-//**WIP** Needs filled in data
 // The datapath and the renderer are the main visual controls for the game.
 // game_pkg holds every sprite size plus sprite box rules.
 // datapath holds movement, hit tracking, score, and alien death
@@ -56,7 +55,6 @@ module game_datapath
 
     logic fired, spawned;
 
-    // ---- precomputed results, for timing ----
     // The game state only changes on step_en (once per frame, ~420,000 clocks apart), so the
     // collision checks are worked out ahead of time in three short registered stages that are
     // recomputed every clock. Each step_en then just applies the stored results.
@@ -157,7 +155,8 @@ module game_datapath
                 if (enemy_active[e]) begin
                     if (fall_mx[e]) begin
                         enemy_active_next[e] = 1'b0;
-                        if (enemy_type[e] == ALIEN) player_dead_next = 1'b1;
+                        // originally game over when an alien missed, can add back in for speed of users on E-day
+                        //if (enemy_type[e] == ALIEN) player_dead_next = 1'b1;
                     end else
                         enemy_y_next[e] = enemy_y[e] + fall_speed;
                 end
