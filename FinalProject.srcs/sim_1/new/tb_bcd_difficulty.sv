@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// Acceptance test for the score counter and difficulty settings (see HANDOFF_bcd_difficulty.md).
+// Acceptance test for the score counter and difficulty settings 
 // Part 1: bcd_add_tens against plain integer maths for every score 0000..9990 and n = 1..8.
 // Part 2: runs the datapath for one game-minute (3600 frames) in each difficulty and counts spawns.
 // Expected: 0 bcd errors, no asteroids on easy, asteroids on every other mode, more of each as difficulty rises.
