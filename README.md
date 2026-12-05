@@ -25,9 +25,32 @@ sprites/                            // sprite art (.aseprite files and pngs)
 README.md                           // this file
 GitTips.md                          // Version control guide for new to Github + Vivado
 vga_time_corrected.png // measurements and calcs for VGA monitor porch areas.
+480/481_Design_Report.pdf
+demo.mov
 
 ```
 Vivado creates other folders when you open or build the project (`.cache`, `.hw`, `.runs`, `.sim`, `.ip_user_files`). Those are ignored on purpose, so don't commit them.
+
+### Design Files
+| Name | Description |
+|---|---|
+| `galaxy_top` | Top-level module for fsmd, renderer, scorekeeping, ties everything together into the one comprehensive game. |
+| `button_input` | Button input logic for controlling the rocket, shooting, start, and reset behaviors on the Basys3 FPGA. |
+| `debouncer` | Debouncing logic, behaving like a tick/pulse generator, to debounce any button inputs every parameterized DEBOUNCE_CYCLES clock cycles. |
+| `tick_generator` | Tick logic for generating a single clock cycle pulse, or tick, every parameterized CYCLES clock cycles. |
+| `ps2_sync` | Receiver for the raw PS2Clk and PS2Data signals, cleans data and turns ps2clk into one cycle pulse |
+| `ps2_rx` | Receiver for the 11 bit keyboard frame data, checks start and stop bit, controls timeout and reset of the keyboard |
+| `keeb_decoder` | Receives keyboard code and valid flag, decodes the values for left arrow, right arrow, shoot, start, and reset |
+| `game_fsmd` | Top level module for controller and datapath. Receives keyboard/button input and sends outputs positions and player/invader status to the renderer. |
+| `game_controller` | Controls game states IDLE, BUSY, DONE based on enter and reset inputs |
+| `input_difficulty` | sw[1:0] controls runtime configuration of difficulty, which can be set mid-game. Outputs variable spawn period, fall speeds, and ratios of different enemies |
+| `game_datapath` | Game logic for coordinate advancement, movement, hitbox tracking, score, and alien death |
+| `rand_obstacle` | 16 bit LFSR that steps every clock |
+| `game_renderer` | 3 stage game state to pixel control, first, find the sprite box the pixel is in, second, ROMs answer one clk later, third, pick from the non transparent later. The sprites draw in order of layer|
+| `read_sprite_mem` | Takes in sprite .mem files and outputs the data bits |
+| `scroll_background` | Variable speed scroller for the singular 64x64 pixel background mem tile. Uses read_sprite_mem and draws the star tiles. |
+| `vga_controller` | VGA timing for a 60Hz 640x480 monitor grid. Handles display area and porch dimensions, as well as syncing pixel and frame controls. |
+| `seg7_score` | seven segment display output control given the current score input |
 
 ---
 
