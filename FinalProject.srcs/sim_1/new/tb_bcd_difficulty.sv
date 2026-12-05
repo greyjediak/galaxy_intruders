@@ -82,7 +82,12 @@ module tb_bcd_difficulty;
             if (m == 0 && n_ast != 0) begin errors++; $display("FAIL easy spawned asteroids"); end
             if (m >= 1 && n_ast == 0) begin errors++; $display("FAIL no asteroids on %s", names[m]); end
         end
-        $display(errors == 0 ? "ALL CHECKS PASSED" : "SOME CHECKS FAILED");
+        
+        //Summary
+        if (errors == 0)
+            $display("TEST PASSED");
+        else
+            $display("TEST FAILED with %0d error(s)", errors);
         $finish;
     end
 endmodule
