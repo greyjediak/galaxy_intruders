@@ -150,7 +150,7 @@ module game_datapath
                 end
             end
 
-            // 3. ENEMIES FALL: an alien reaching the bottom ends the game, an asteroid just leaves
+            // 3. ENEMIES FALL: an alien reaching the bottom ends the game (Not in current version), an asteroid just leaves
             for (int e = 0; e < N_ENEMY; e++)
                 if (enemy_active[e]) begin
                     if (fall_mx[e]) begin
