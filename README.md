@@ -19,16 +19,20 @@ Galaxy Intruders is a space shooter game that runs on the Basys3 FPGA board. You
 ```
 FinalProject.xpr                    // Vivado project file; open this in Vivado
 FinalProject.srcs/sources_1/new/    // our SystemVerilog design files (.sv)
-sprites/                            // sprite art (.aseprite files)
+FinalProject.srcs/sim_1/nes/        // simulations for input difficulty, game fsmd, seven seg display, and keyboard
+sprites/                            // sprite art (.aseprite files and pngs)
 .gitignore                          // tells git which files to skip
 README.md                           // this file
+GitTips.md                          // Version control guide for new to Github + Vivado
+vga_time_corrected.png // measurements and calcs for VGA monitor porch areas.
+
 ```
 Vivado creates other folders when you open or build the project (`.cache`, `.hw`, `.runs`, `.sim`, `.ip_user_files`). Those are ignored on purpose, so don't commit them.
 
 ---
 
 ## IP
-
+Files that were adapted or copied from external sources have citation.
 
 ## Common Problems
 | Problem | Fix |
